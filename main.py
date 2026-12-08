@@ -20,7 +20,6 @@ async def main() -> None:
     )
     logger = logging.getLogger(__name__)
 
-    # Инициализация базы данных
     logger.info("Инициализация базы данных...")
     await init_db()
     logger.info("База данных готова")
@@ -34,7 +33,6 @@ async def main() -> None:
     for router in get_routers():
         dp.include_router(router)
 
-    # Запуск планировщика уведомлений
     scheduler = setup_scheduler(bot)
 
     logger.info("LifeMate AI запускается...")
