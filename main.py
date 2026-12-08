@@ -9,6 +9,7 @@ from aiogram.enums import ParseMode
 from config import settings
 from bot.handlers import get_routers
 from database import init_db
+from scheduler import setup_scheduler
 
 
 async def main() -> None:
@@ -33,8 +34,15 @@ async def main() -> None:
     for router in get_routers():
         dp.include_router(router)
 
+    # Запуск планировщика уведомлений
+    scheduler = setup_scheduler(bot)
+
     logger.info("LifeMate AI запускается...")
-    await dp.start_polling(bot)
+    try:
+        await dp.start_polling(bot)
+    finally:
+        scheduler.shutdown()
+        logger.info("Планировщик остановлен")
 
 
 if __name__ == "__main__":
