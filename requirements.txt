@@ -5,3 +5,4 @@ sqlalchemy[asyncio]==2.0.36
 asyncpg==0.30.0
 greenlet==3.1.1
 apscheduler==3.10.4
+openai==1.55.3
