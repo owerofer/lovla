@@ -1,3 +1,3 @@
-from .jobs import setup_scheduler
+from .schedule import ScheduleService
 
-__all__ = ["setup_scheduler"]
+__all__ = ["ScheduleService"]
