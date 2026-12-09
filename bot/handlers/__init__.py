@@ -23,5 +23,5 @@ def get_routers() -> list[Router]:
         sleep_router,
         goals_router,
         progress_router,
-        chat_router,          # должен быть ближе к концу
+        chat_router,
     ]
