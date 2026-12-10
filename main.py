@@ -6,7 +6,6 @@ from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 
-from config import settings
 from bot.handlers import get_routers
 
 
@@ -20,8 +19,9 @@ async def main() -> None:
 
     logger.info("Запуск бота...")
 
+    # ВРЕМЕННО токен прямо в коде (только для проверки)
     bot = Bot(
-        token=settings.bot_token.strip(),  # только убираем пробелы по краям
+        token="9059146860:AAHd9ssdi67GUKBxxhgnSzTrQ1Btw1Xj5KM",
         default=DefaultBotProperties(parse_mode=ParseMode.HTML),
     )
     dp = Dispatcher()
