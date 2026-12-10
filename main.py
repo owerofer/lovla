@@ -26,6 +26,12 @@ async def main() -> None:
     )
     logger = logging.getLogger(__name__)
 
+    # === ОТЛАДКА ТОКЕНА ===
+    logger.info(f"BOT_TOKEN length: {len(settings.bot_token)}")
+    logger.info(f"BOT_TOKEN starts with: {settings.bot_token[:12]}...")
+    logger.info(f"BOT_TOKEN ends with: ...{settings.bot_token[-8:]}")
+    # =====================
+
     if DB_AVAILABLE:
         try:
             logger.info("Инициализация базы данных...")
