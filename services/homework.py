@@ -1,30 +1,8 @@
-import base64
-import logging
-from openai import AsyncOpenAI
-
-from config import settings
-
-logger = logging.getLogger(__name__)
-
-# Берём ключ из переменных, если есть, иначе будет ошибка при использовании
-client = None
-if settings.openai_api_key:
-    client = AsyncOpenAI(api_key=settings.openai_api_key)
-
-
-async def download_photo_as_base64(message, bot) -> str | None:
-    try:
-        photo = message.photo[-1]
-        file = await bot.get_file(photo.file_id)
-        file_bytes = await bot.download_file(file.file_path)
-        data = file_bytes.read()
-        return base64.b64encode(data).decode("utf-8")
-    except Exception as e:
-        logger.error(f"Ошибка скачивания фото: {e}")
-        return None
-
 
 async def analyze_homework(image_base64: str | None = None, text: str | None = None) -> str:
+    logger.info(f"OpenAI key loaded: {bool(settings.openai_api_key)}")
+    logger.info(f"Key starts with: {settings.openai_api_key[:8] if settings.openai_api_key else 'None'}...")
+
     if client is None:
         return "OpenAI API ключ не настроен. Добавь OPENAI_API_KEY в переменные Railway."
 
