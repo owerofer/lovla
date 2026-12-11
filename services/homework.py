@@ -1,27 +1,33 @@
 import base64
 import logging
-from io import BytesIO
-
 from openai import AsyncOpenAI
-from aiogram.types import Message, PhotoSize, Document
 
 from config import settings
 
 logger = logging.getLogger(__name__)
-client = AsyncOpenAI(api_key=settings.openai_api_key)
+
+# Берём ключ из переменных, если есть, иначе будет ошибка при использовании
+client = None
+if settings.openai_api_key:
+    client = AsyncOpenAI(api_key=settings.openai_api_key)
 
 
-async def download_photo_as_base64(message: Message, bot) -> str | None:
-    """Скачивает фото и возвращает base64."""
-    photo: PhotoSize = message.photo[-1]
-    file = await bot.get_file(photo.file_id)
-    file_bytes = await bot.download_file(file.file_path)
-    data = file_bytes.read()
-    return base64.b64encode(data).decode("utf-8")
+async def download_photo_as_base64(message, bot) -> str | None:
+    try:
+        photo = message.photo[-1]
+        file = await bot.get_file(photo.file_id)
+        file_bytes = await bot.download_file(file.file_path)
+        data = file_bytes.read()
+        return base64.b64encode(data).decode("utf-8")
+    except Exception as e:
+        logger.error(f"Ошибка скачивания фото: {e}")
+        return None
 
 
 async def analyze_homework(image_base64: str | None = None, text: str | None = None) -> str:
-    """Распознаёт и решает домашнее задание с помощью GPT-4o."""
+    if client is None:
+        return "OpenAI API ключ не настроен. Добавь OPENAI_API_KEY в переменные Railway."
+
     content = []
 
     system_prompt = (
@@ -29,21 +35,18 @@ async def analyze_homework(image_base64: str | None = None, text: str | None = N
         "Пользователь присылает домашнее задание (фото или текст). "
         "Твоя задача:\n"
         "1. Распознать предмет и тему\n"
-        "2. Найти все задания и их номера\n"
+        "2. Найти все задания\n"
         "3. Решить каждое задание пошагово\n"
         "4. Дать итоговый ответ\n"
         "5. Объяснять понятно, как школьнику\n\n"
         "Если фото нечёткое — скажи об этом. "
-        "Не выдумывай условия, которых нет на фото/в тексте. "
-        "Отвечай на русском языке."
+        "Не выдумывай условия. Отвечай на русском."
     )
 
     if image_base64:
         content.append({
             "type": "image_url",
-            "image_url": {
-                "url": f"data:image/jpeg;base64,{image_base64}"
-            }
+            "image_url": {"url": f"data:image/jpeg;base64,{image_base64}"}
         })
 
     if text:
@@ -63,4 +66,4 @@ async def analyze_homework(image_base64: str | None = None, text: str | None = N
         return response.choices[0].message.content
     except Exception as e:
         logger.error(f"Ошибка OpenAI: {e}")
-        return "Произошла ошибка при обработке задания. Попробуй ещё раз или отправь более чёткое фото."
+        return f"Произошла ошибка при обработке задания: {e}"
