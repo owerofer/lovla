@@ -1,7 +1,6 @@
 
 async def analyze_homework(image_base64: str | None = None, text: str | None = None) -> str:
     logger.info(f"OpenAI key loaded: {bool(settings.openai_api_key)}")
-    logger.info(f"Key starts with: {settings.openai_api_key[:8] if settings.openai_api_key else 'None'}...")
 
     if client is None:
         return "OpenAI API ключ не настроен. Добавь OPENAI_API_KEY в переменные Railway."
@@ -41,7 +40,7 @@ async def analyze_homework(image_base64: str | None = None, text: str | None = N
             ],
             max_tokens=2000,
         )
-        return response.choices[0].message.content
-    except Exception as e:
-        logger.error(f"Ошибка OpenAI: {e}")
-        return f"Произошла ошибка при обработке задания: {e}"
+        return response.choices[0].message.content or "Не удалось получить ответ."
+    except Exception:
+        logger.exception("Ошибка OpenAI")
+        return "Произошла ошибка при обработке задания. Проверь логи Railway."
