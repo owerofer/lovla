@@ -1,5 +1,10 @@
-from .base import Base
-from .engine import async_session, engine, init_db
-from .models import Goal, Homework, Progress, User
+from .engine import get_engine, get_sessionmaker
+from .models import User, Homework, Goal, Progress  # если они есть
 
-__all__ = ["Base", "async_session", "engine", "init_db", "Goal", "Homework", "Progress", "User"]
+async_session = get_sessionmaker   # функция, а не готовый объект
+
+async def init_db():
+    from .base import Base
+    engine = get_engine()
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
