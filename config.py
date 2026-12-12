@@ -2,9 +2,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    bot_token: str
+    # Временно прописываем прямо здесь
+    bot_token: str = "9059146860:AAHd9ssdi67GUKBxxhgnSzTrQ1Btw1Xj5KM"
+    openai_api_key: str = "ВСТАВЬ_СЮДА_СВОЙ_OPENAI_КЛЮЧ"   # ← замени на свой sk-...
     database_url: str = ""
-    openai_api_key: str = ""
     timezone: str = "Europe/Moscow"
 
     model_config = SettingsConfigDict(
