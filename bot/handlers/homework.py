@@ -24,7 +24,7 @@ async def homework_menu(message: Message) -> None:
 
 @router.message(F.photo)
 async def handle_photo(message: Message, bot: Bot) -> None:
-    wait_msg = await message.answer("🔍 Распознаю задание, решаю... Подожди немного.")
+    wait_msg = await message.answer("🔍 Распознаю задание и решаю... Подожди немного.")
 
     try:
         image_b64 = await download_photo_as_base64(message, bot)
